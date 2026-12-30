@@ -1,0 +1,2 @@
+# Local dev secret for `wrangler dev` (copy to .dev.vars)
+RELAY_SECRET=replace-with-a-strong-random-secret

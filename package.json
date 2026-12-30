@@ -1,0 +1,13 @@
+{
+  "name": "pc-mobile-remote-controller",
+  "version": "2.0.0",
+  "description": "Control your Windows PC monitor, mouse, keyboard, and files from your phone via local Wi-Fi or a permanent Cloudflare Workers relay.",
+  "main": "runner.js",
+  "scripts": {
+    "start": "node runner.js",
+    "server": "node server.js",
+    "worker:dev": "cd worker && npx wrangler dev",
+    "worker:deploy": "cd worker && npx wrangler deploy"
+  },
+  "private": true
+}

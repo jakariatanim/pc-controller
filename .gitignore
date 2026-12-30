@@ -1,0 +1,12 @@
+.env
+.dev.vars
+worker/.dev.vars
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+.wrangler/
+runner.log
+public_url.txt
+config.json
+*.exe
+*.log

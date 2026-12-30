@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e293b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>PC Remote</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- PIN Login -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="auth-card">
+            <div class="auth-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8M12 17v4"/>
+                </svg>
+            </div>
+            <h1>PC Remote</h1>
+            <p class="muted-copy">কানেক্ট করতে আপনার ৪-ডিজিটের পিন কোড দিন</p>
+            <input type="password" id="pin-input" class="pin-field" maxlength="6" placeholder="••••" autofocus inputmode="numeric" autocomplete="one-time-code">
+            <button id="btn-login" class="btn-primary">কানেক্ট করুন</button>
+            <p id="auth-error" class="form-error" role="alert"></p>
+        </div>
+    </div>
+
+    <!-- Main App Shell -->
+    <div id="app" class="app-shell hidden">
+        <!-- Top Header -->
+        <header class="topbar">
+            <div class="topbar-id">
+                <span id="conn-dot" class="status-dot online" aria-hidden="true"></span>
+                <span id="pc-title" class="pc-name">My PC</span>
+                <span id="latency-tag" class="ping-pill">--ms</span>
+            </div>
+            <div class="topbar-actions">
+                <button id="btn-files" class="icon-btn" title="ফাইল আদান-প্রদান" aria-label="ফাইল আদান-প্রদান">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </button>
+                <button id="btn-fullscreen" class="icon-btn" title="ফুলস্ক্রিন" aria-label="ফুলস্ক্রিন">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+                <button id="btn-refresh" class="icon-btn" title="রিলোড" aria-label="রিলোড">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                </button>
+                <button id="btn-settings" class="icon-btn" title="পাওয়ার ও সেটিংস" aria-label="পাওয়ার ও সেটিংস">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Persistent Live Monitor -->
+        <section id="live-monitor-dock" class="monitor-dock mode-mini">
+            <div id="screen-viewport" class="monitor-frame">
+                <div id="screen-loading" class="monitor-placeholder">
+                    <span class="loader-ring" aria-hidden="true"></span>
+                    <span>লাইভ স্ক্রিন লোড হচ্ছে...</span>
+                </div>
+                <div id="screen-canvas-container" class="screen-canvas-container">
+                    <img id="screen-img" alt="পিসি মনিটর">
+                </div>
+            </div>
+
+            <div class="monitor-bar">
+                <div class="monitor-bar-group">
+                    <button id="btn-screen-toggle" class="tool-chip is-active" title="পজ বা চালু" aria-label="পজ বা চালু">
+                        <svg id="icon-stream-pause" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                        <svg id="icon-stream-play" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                    </button>
+
+                    <div class="seg-group" role="group" aria-label="ভিডিও কোয়ালিটি">
+                        <button class="seg-btn is-active" data-quality="fast">ফাস্ট</button>
+                        <button class="seg-btn" data-quality="med">৭২০p</button>
+                        <button class="seg-btn" data-quality="hd">HD</button>
+                    </div>
+                </div>
+
+                <div class="monitor-bar-group">
+                    <button id="btn-touch-click" class="tool-chip" title="স্ক্রিনে সরাসরি ট্যাপ করে ক্লিক" aria-pressed="false">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 11V6a2 2 0 0 0-4 0v0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/>
+                            <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                        </svg>
+                        <span>টাচ</span>
+                    </button>
+                    <button id="btn-zoom-fit" class="tool-chip mono-chip" title="জুম রিসেট">1x</button>
+                    <button id="btn-monitor-hide" class="tool-chip" title="স্ক্রিন লুকান" aria-label="স্ক্রিন লুকান">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Restore Bar when Monitor is Hidden -->
+        <div id="monitor-reopen-bar" class="monitor-restore hidden">
+            <span class="muted-copy">মনিটর লুকানো আছে</span>
+            <button id="btn-monitor-show" class="tool-chip is-active">মনিটর দেখান</button>
+        </div>
+
+        <!-- Core 3-Mode Workspace -->
+        <main class="workspace">
+            <!-- TAB 1: Mouse & Trackpad -->
+            <section id="tab-mouse" class="pane is-active">
+                <div class="trackpad-layout">
+                    <div id="trackpad-surface" class="trackpad-well" aria-label="মাউস ট্র্যাকপ্যাড">
+                        <div class="trackpad-caption">
+                            <span class="caption-title">মাউস ট্র্যাকপ্যাড</span>
+                            <span class="caption-sub">আঙুল ঘুরিয়ে কার্সর নাড়ান • ১-ট্যাপ লেফট • ২-ট্যাপ রাইট</span>
+                        </div>
+                        <div id="trackpad-pointer" class="touch-reticle"></div>
+                    </div>
+                    <div id="scroll-strip" class="scroll-rail" aria-label="স্ক্রল বার">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                        <span class="rail-grip" aria-hidden="true"></span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+
+                <div class="mouse-row">
+                    <button id="btn-left-click" class="action-btn action-primary">লেফট ক্লিক</button>
+                    <button id="btn-dbl-click" class="action-btn">২x</button>
+                    <button id="btn-drag-lock" class="action-btn" aria-pressed="false">ড্র্যাগ</button>
+                    <button id="btn-right-click" class="action-btn action-primary">রাইট ক্লিক</button>
+                </div>
+
+                <div class="speed-row">
+                    <span class="muted-label">গতি</span>
+                    <div class="seg-group speed-group" role="group" aria-label="মাউসের গতি">
+                        <button class="speed-btn" data-sens="1.0">1×</button>
+                        <button class="speed-btn is-active" data-sens="1.5">1.5×</button>
+                        <button class="speed-btn" data-sens="2.0">2×</button>
+                        <button class="speed-btn" data-sens="3.0">3×</button>
+                        <button class="speed-btn" data-sens="4.0">4×</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Keyboard -->
+            <section id="tab-keys" class="pane">
+                <div class="type-row">
+                    <input type="text" id="keyboard-text" class="text-field" placeholder="পিসিতে টাইপ করতে এখানে লিখুন..." autocomplete="off">
+                    <button id="btn-send-text" class="btn-primary btn-compact">পাঠান</button>
+                    <button id="btn-send-clip" class="icon-btn icon-btn-card" title="পিসি ক্লিপবোর্ডে পাঠান" aria-label="পিসি ক্লিপবোর্ডে পাঠান">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                    </button>
+                    <button id="btn-get-clip" class="icon-btn icon-btn-card" title="পিসি ক্লিপবোর্ড থেকে নিন" aria-label="পিসি ক্লিপবোর্ড থেকে নিন">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                            <path d="M12 11v6"/><path d="M9 14l3 3 3-3"/>
+                        </svg>
+                    </button>
+                </div>
+                <p id="clipboard-msg" class="inline-note"></p>
+
+                <div class="key-grid">
+                    <button class="action-btn key-sm" data-key="esc">Esc</button>
+                    <button class="action-btn key-sm" data-key="tab">Tab</button>
+                    <button class="action-btn key-sm" data-mod="win" aria-pressed="false">Win</button>
+                    <button class="action-btn key-sm" data-mod="ctrl" aria-pressed="false">Ctrl</button>
+                    <button class="action-btn key-sm" data-mod="alt" aria-pressed="false">Alt</button>
+                    <button class="action-btn key-sm" data-mod="shift" aria-pressed="false">Shift</button>
+                    <button class="action-btn key-sm" data-key="backspace">Back</button>
+                    <button class="action-btn key-sm" data-key="delete">Del</button>
+                    <button class="action-btn key-sm" data-key="space">Space</button>
+                    <button class="action-btn key-sm action-primary" data-key="enter">Enter</button>
+                </div>
+
+                <div class="arrows-wrap">
+                    <div class="arrow-top">
+                        <button class="action-btn arrow-key" data-key="up" aria-label="উপরে">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                        </button>
+                    </div>
+                    <div class="arrow-bottom">
+                        <button class="action-btn arrow-key" data-key="left" aria-label="বামে">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button class="action-btn arrow-key" data-key="down" aria-label="নিচে">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <button class="action-btn arrow-key" data-key="right" aria-label="ডানে">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="shortcut-grid">
+                    <button class="action-btn shortcut-cap" data-combo="ctrl+c"><span>Copy</span><kbd>Ctrl+C</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="ctrl+v"><span>Paste</span><kbd>Ctrl+V</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="ctrl+z"><span>Undo</span><kbd>Ctrl+Z</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="ctrl+a"><span>Select All</span><kbd>Ctrl+A</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="alt+tab"><span>অ্যাপ বদলান</span><kbd>Alt+Tab</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="win+d"><span>ডেস্কটপ</span><kbd>Win+D</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="alt+f4"><span>অ্যাপ বন্ধ</span><kbd>Alt+F4</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="win+tab"><span>টাস্ক ভিউ</span><kbd>Win+Tab</kbd></button>
+                    <button class="action-btn shortcut-cap" data-combo="ctrl+shift+esc"><span>টাস্ক ম্যানেজার</span><kbd>Ctrl+Shift+Esc</kbd></button>
+                </div>
+            </section>
+
+            <!-- TAB 3: Monitor Focus -->
+            <section id="tab-monitor" class="pane">
+                <div class="focus-controls">
+                    <div class="focus-row">
+                        <button id="btn-zoom-out" class="action-btn">জুম −</button>
+                        <button id="btn-zoom-in" class="action-btn">জুম +</button>
+                        <button id="btn-focus-left" class="action-btn action-primary">লেফট</button>
+                        <button id="btn-focus-right" class="action-btn">রাইট</button>
+                    </div>
+                    <div class="focus-row">
+                        <button class="action-btn" data-sys="vol_down" aria-label="ভলিউম কমান">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        </button>
+                        <button class="action-btn" data-sys="vol_mute" aria-label="মিউট">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                        </button>
+                        <button class="action-btn" data-sys="vol_up" aria-label="ভলিউম বাড়ান">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                        </button>
+                        <button class="action-btn" data-sys="media_play" aria-label="প্লে বা পজ">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="focus-hint">স্ক্রিনে সরাসরি ক্লিক করতে উপরের <strong>টাচ</strong> বাটন চালু করুন, অথবা দুই আঙুলে জুম করুন।</p>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" aria-label="নেভিগেশন">
+            <button class="nav-item is-active" data-tab="tab-mouse">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="3" width="12" height="18" rx="6"/>
+                    <line x1="12" y1="7" x2="12" y2="11"/>
+                </svg>
+                <span>মাউস</span>
+            </button>
+            <button class="nav-item" data-tab="tab-keys">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+                </svg>
+                <span>কীবোর্ড</span>
+            </button>
+            <button class="nav-item" data-tab="tab-monitor">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/>
+                    <path d="M8 21h8M12 17v4"/>
+                </svg>
+                <span>মনিটর</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="network-toast" class="toast hidden" role="status">
+        <span id="network-toast-text">কানেক্ট হচ্ছে...</span>
+    </div>
+
+    <!-- Settings & Power Sheet -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="sheet-card">
+            <div class="sheet-head">
+                <h2>পাওয়ার ও সেটিংস</h2>
+                <button id="btn-close-settings" class="icon-btn" aria-label="বন্ধ করুন">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span class="stat-lbl">CPU</span>
+                    <span id="stat-cpu" class="stat-num">--%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-lbl">RAM</span>
+                    <span id="stat-ram" class="stat-num">--%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-lbl">আপটাইম</span>
+                    <span id="stat-uptime" class="stat-num">--মি.</span>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <span class="section-lbl">পাওয়ার কন্ট্রোল</span>
+                <div class="power-grid">
+                    <button class="action-btn" data-sys="lock">লক পিসি</button>
+                    <button class="action-btn" data-sys="sleep">স্লিপ</button>
+                    <button class="action-btn action-danger" id="btn-restart">রিস্টার্ট</button>
+                    <button class="action-btn action-danger" id="btn-shutdown">শাটডাউন</button>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <span class="section-lbl">পিসির নাম</span>
+                <div class="inline-row">
+                    <input type="text" id="setting-pc-name" class="text-field" placeholder="পিসির নাম">
+                    <button id="btn-save-name" class="btn-primary btn-compact">সেভ</button>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <span class="section-lbl">পিন কোড পরিবর্তন</span>
+                <div class="stack-sm">
+                    <input type="password" id="setting-old-pin" class="text-field" placeholder="বর্তমান পিন" inputmode="numeric" maxlength="6">
+                    <input type="password" id="setting-new-pin" class="text-field" placeholder="নতুন পিন (৪+ ডিজিট)" inputmode="numeric" maxlength="6">
+                    <button id="btn-save-pin" class="action-btn">পিন আপডেট করুন</button>
+                </div>
+            </div>
+
+            <p id="settings-msg" class="inline-note"></p>
+        </div>
+    </div>
+
+    <!-- File Transfer Sheet -->
+    <div id="files-modal" class="modal-overlay hidden">
+        <div class="sheet-card">
+            <div class="sheet-head">
+                <h2>ফাইল আদান-প্রদান</h2>
+                <button id="btn-close-files" class="icon-btn" aria-label="বন্ধ করুন">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="sheet-section">
+                <input type="file" id="file-upload-input" class="hidden">
+                <button id="btn-pick-file" class="btn-primary">মোবাইল থেকে পিসিতে ফাইল পাঠান (সর্বোচ্চ ৫MB)</button>
+                <p id="file-status-msg" class="inline-note"></p>
+            </div>
+
+            <div class="sheet-section">
+                <div class="inline-row" style="align-items: center; justify-content: space-between;">
+                    <span class="section-lbl">পিসির Downloads ফোল্ডার</span>
+                    <button id="btn-refresh-files" class="tool-chip">রিফ্রেশ</button>
+                </div>
+                <div id="pc-file-list" class="file-list">
+                    <p class="muted-copy">লোড হচ্ছে...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="auth-card confirm-box">
+            <h2 id="confirm-title">নিশ্চিত করুন</h2>
+            <p id="confirm-msg" class="muted-copy">আপনি কি এটি করতে চান?</p>
+            <div class="confirm-row">
+                <button id="btn-confirm-cancel" class="action-btn">বাতিল</button>
+                <button id="btn-confirm-ok" class="btn-danger-solid">নিশ্চিত</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
