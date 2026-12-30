@@ -13,7 +13,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private WebView webView;
     // Default connection link (update with your Tailscale IP or public URL)
-    private static final String DEFAULT_URL = "http://100.126.121.112:5000";
+    private static final String DEFAULT_URL = "http://<YOUR-PC-IP>:5000";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
