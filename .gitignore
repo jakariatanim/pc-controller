@@ -5,6 +5,11 @@ node_modules/
 worker/node_modules/
 worker/.wrangler/
 .wrangler/
+__pycache__/
+credentials.json
+token.json
+*.pem
+*.key
 runner.log
 public_url.txt
 config.json
